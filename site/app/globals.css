@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+@custom-variant reduce-transparency (@media (prefers-reduced-transparency: reduce));
 
 @theme {
   --color-ink: var(--color-gray-900);
@@ -9,6 +10,7 @@
   --color-line: var(--color-gray-200);
   --color-fog: var(--color-gray-100);
   --color-accent: #e23b3b;
+  --ease-fluid: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @theme inline {

@@ -99,7 +99,7 @@ function ArrowDown() {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden
-      className="transition-transform duration-200 group-hover:translate-y-0.5"
+      className="transition-transform duration-200 ease-fluid group-hover:translate-y-0.5 motion-reduce:group-hover:translate-y-0"
     >
       <path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14" />
     </svg>
@@ -107,7 +107,7 @@ function ArrowDown() {
 }
 
 function LiveDot({ className = "" }: { className?: string }) {
-  return <span className={`h-1.5 w-1.5 flex-none animate-pulse rounded-full bg-accent ${className}`} />;
+  return <span className={`h-1.5 w-1.5 flex-none animate-pulse rounded-full bg-accent motion-reduce:animate-none ${className}`} />;
 }
 
 function Hero({ t, lang, stats }: { t: T; lang: Lang; stats: Stats | null }) {
@@ -207,7 +207,7 @@ function DockMock({ t }: { t: T }) {
         <button
           data-testid="dock-tab-cameras"
           onClick={() => setTab("cameras")}
-          className={`border-r border-line px-4 py-2 transition-colors ${
+          className={`border-r border-line px-4 py-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gray-400 ${
             tab === "cameras" ? "bg-ink text-paper" : "text-mute hover:text-ink"
           }`}
         >
@@ -216,7 +216,7 @@ function DockMock({ t }: { t: T }) {
         <button
           data-testid="dock-tab-streaming"
           onClick={() => setTab("streaming")}
-          className={`border-r border-line px-4 py-2 transition-colors ${
+          className={`border-r border-line px-4 py-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gray-400 ${
             tab === "streaming" ? "bg-ink text-paper" : "text-mute hover:text-ink"
           }`}
         >
@@ -234,7 +234,7 @@ function DockMock({ t }: { t: T }) {
             </span>
           </div>
           <div className="h-1.5 w-full overflow-hidden bg-fog">
-            <div className="h-full bg-accent" style={{ width: `${p * 100}%` }} />
+            <div className="h-full origin-left bg-accent" style={{ transform: `scaleX(${p})` }} />
           </div>
           <div className="grid grid-cols-3 gap-1.5">
             {STEPS.map((s, idx) => {
@@ -530,13 +530,13 @@ function Download({ t }: { t: T }) {
             <Reveal key={os} delay={idx * 80}>
               <a
                 href={asset?.url ?? RELEASES_URL}
-                className="group flex h-full flex-col items-center gap-4 rounded-xl bg-fog px-6 py-10 text-center text-ink transition-[transform,background-color,color] duration-200 hover:-translate-y-1 hover:bg-ink hover:text-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400"
+                className="group flex h-full flex-col items-center gap-4 rounded-xl bg-fog px-6 py-10 text-center text-ink transition-[translate,scale,background-color,color] duration-200 ease-fluid hover:-translate-y-1 hover:bg-ink hover:text-paper active:scale-[0.97] motion-reduce:hover:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400"
               >
-                <Icon className="h-10 w-10 transition-transform duration-200 group-hover:scale-110" />
+                <Icon className="h-10 w-10 transition-transform duration-200 ease-fluid group-hover:scale-110 motion-reduce:group-hover:scale-100" />
                 <span className="text-lg font-medium tracking-tight">{os}</span>
                 <span className="inline-flex items-center gap-1.5 font-mono text-xs text-mute group-hover:text-paper/70">
                   {file}
-                  <span aria-hidden className="transition-transform duration-200 group-hover:translate-y-0.5">↓</span>
+                  <span aria-hidden className="transition-transform duration-200 ease-fluid group-hover:translate-y-0.5 motion-reduce:group-hover:translate-y-0">↓</span>
                   {asset && <span className="opacity-70">· {asset.count.toLocaleString()}</span>}
                 </span>
               </a>
@@ -560,11 +560,11 @@ function Faq({ t }: { t: T }) {
         {t.faq.map((item, idx) => (
           <Reveal key={idx} delay={idx * 60}>
             <details className="group py-5">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-gray-800 dark:text-gray-100">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded font-medium focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gray-400 text-gray-800 dark:text-gray-100">
                 {item.q}
                 <span
                   aria-hidden
-                  className="text-lg leading-none text-gray-400 transition-transform duration-200 group-open:rotate-45"
+                  className="text-lg leading-none text-gray-400 transition-transform duration-200 ease-fluid group-open:rotate-45"
                 >
                   +
                 </span>

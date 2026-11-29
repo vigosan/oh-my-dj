@@ -23,13 +23,13 @@ export function Page({ lang, current, children }: { lang: Lang; current: "home" 
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-10 px-6 py-12 font-sans text-gray-600 antialiased lg:gap-16 lg:py-16 dark:text-gray-400">
-      <header className="sticky top-0 z-40 -mx-6 -my-3 flex items-center justify-between bg-white/80 px-6 py-3 backdrop-blur dark:bg-neutral-950/80">
+      <header className="sticky top-0 z-40 -mx-6 -my-3 flex items-center justify-between bg-white/80 px-6 py-3 backdrop-blur dark:bg-neutral-950/80 reduce-transparency:bg-white reduce-transparency:backdrop-blur-none dark:reduce-transparency:bg-neutral-950">
         <Link
           data-testid="home-link"
           href={`/${lang}`}
           className="group flex items-center gap-3 rounded focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gray-400"
         >
-          <Logo className="size-9 text-gray-900 transition-transform duration-500 group-hover:rotate-180 dark:text-gray-50" />
+          <Logo className="size-9 text-gray-900 transition-transform duration-500 ease-fluid group-hover:rotate-180 motion-reduce:group-hover:rotate-0 dark:text-gray-50" />
           <span className="font-semibold text-gray-900 dark:text-gray-50">Oh My DJ</span>
         </Link>
         <div className="flex items-center gap-3">
