@@ -53,14 +53,6 @@ export function Page({ lang, current, children }: { lang: Lang; current: "home" 
       </header>
       <main className="flex flex-1 flex-col gap-20 lg:gap-28">{children}</main>
       <footer className="flex flex-col gap-2 text-sm">
-        <p data-testid="footer-about" className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <span className="flex items-center gap-2">
-            <Logo className="size-4 flex-none text-gray-900 dark:text-gray-50" />
-            {t.footer.tagline}
-          </span>
-          <span>{t.footer.license}</span>
-          <span>{t.footer.built}</span>
-        </p>
         <div data-testid="footer-links" className="flex flex-wrap gap-x-4 gap-y-2">
           <a href={RELEASES_URL} className={quiet}>
             Releases

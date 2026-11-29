@@ -88,9 +88,8 @@ describe.each(LANGS)("family layout in %s", (lang) => {
     expect(row).toMatch(/href="https:\/\/vicent\.io"[^>]*>Vicent Gozalbes<\/a><\/span><\/div>$/);
   });
 
-  it("keeps what the plugin is, its license and what it is built with in the footer, since people look there before trusting a plugin", () => {
-    const about = footer.slice(footer.indexOf('data-testid="footer-about"'), footer.indexOf('data-testid="footer-links"'));
-    for (const text of [t.footer.tagline, t.footer.license, t.footer.built]) expect(about).toContain(text);
+  it("has nothing but the family row in the footer, so every product site ends exactly the same way", () => {
+    expect(footer).toMatch(/^<footer[^>]*><div data-testid="footer-links"/);
   });
 
   it("names the other language in full in the header, like the sibling sites, so the switch is obvious to someone who cannot read this one", () => {

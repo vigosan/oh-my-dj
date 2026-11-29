@@ -137,7 +137,7 @@ export type Dict = {
     measuredSince: string;
     error: string;
   };
-  footer: { tagline: string; donate: string; license: string; built: string; by: string; stats: string };
+  footer: { donate: string; by: string; stats: string };
 };
 
 export const dict: Record<Lang, Dict> = {
@@ -244,10 +244,7 @@ export const dict: Record<Lang, Dict> = {
       },
     ],
     footer: {
-      tagline: "An OBS plugin that makes life simple for DJs.",
       donate: "Donate ♥",
-      license: "Open source",
-      built: "Built with OBS, Qt6 and CMake.",
       by: "Made by",
       stats: "Stats",
     },
@@ -378,10 +375,7 @@ export const dict: Record<Lang, Dict> = {
       },
     ],
     footer: {
-      tagline: "Un plugin de OBS que le hace la vida fácil a los DJs.",
       donate: "Donar ♥",
-      license: "Código abierto",
-      built: "Hecho con OBS, Qt6 y CMake.",
       by: "Hecho por",
       stats: "Estadísticas",
     },
