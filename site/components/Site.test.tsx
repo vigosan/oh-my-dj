@@ -78,4 +78,18 @@ describe.each(LANGS)("family layout in %s", (lang) => {
     expect(footer).toContain(`href="${REPO_URL}"`);
     expect(footer).toContain(`href="${RELEASES_URL}"`);
   });
+
+  it("ends the footer with the same row as Cuts, the plugin's pages then Stats then GitHub then the credit, so the family reads as one", () => {
+    const row = footer.slice(footer.indexOf('data-testid="footer-links"'));
+    const order = [`href="${RELEASES_URL}"`, `href="/${lang}/stats"`, `href="${REPO_URL}"`, 'href="https://vicent.io"'].map((s) => row.indexOf(s));
+    expect(order.every((i) => i > -1)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(row).toContain(`${t.footer.by} <a href="https://vicent.io"`);
+    expect(row).toMatch(/href="https:\/\/vicent\.io"[^>]*>Vicent Gozalbes<\/a><\/span><\/div>$/);
+  });
+
+  it("keeps what the plugin is, its license and what it is built with in the footer, since people look there before trusting a plugin", () => {
+    const about = footer.slice(footer.indexOf('data-testid="footer-about"'), footer.indexOf('data-testid="footer-links"'));
+    for (const text of [t.footer.tagline, t.footer.license, t.footer.built]) expect(about).toContain(text);
+  });
 });
