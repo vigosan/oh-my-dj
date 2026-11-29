@@ -92,4 +92,8 @@ describe.each(LANGS)("family layout in %s", (lang) => {
     const about = footer.slice(footer.indexOf('data-testid="footer-about"'), footer.indexOf('data-testid="footer-links"'));
     for (const text of [t.footer.tagline, t.footer.license, t.footer.built]) expect(about).toContain(text);
   });
+
+  it("names the other language in full in the header, like the sibling sites, so the switch is obvious to someone who cannot read this one", () => {
+    expect(header).toMatch(new RegExp(`hrefLang="${lang === "en" ? "es" : "en"}"[^>]*>${lang === "en" ? "Español" : "English"}</a>`));
+  });
 });

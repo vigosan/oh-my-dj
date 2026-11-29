@@ -143,7 +143,7 @@ export type Dict = {
 export const dict: Record<Lang, Dict> = {
   en: {
     nav: { features: "Features", how: "How it works", faq: "FAQ", download: "Download", github: "GitHub" },
-    langLabel: "ES",
+    langLabel: "Español",
     theme: { system: "Theme: system", light: "Theme: light", dark: "Theme: dark" },
     hero: {
       badge: "OBS Studio plugin",
@@ -277,7 +277,7 @@ export const dict: Record<Lang, Dict> = {
   },
   es: {
     nav: { features: "Funciones", how: "Cómo funciona", faq: "FAQ", download: "Descarga", github: "GitHub" },
-    langLabel: "EN",
+    langLabel: "English",
     theme: { system: "Tema: sistema", light: "Tema: claro", dark: "Tema: oscuro" },
     hero: {
       badge: "Plugin de OBS Studio",
