@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { dict, LANGS } from "@/lib/i18n";
+import { dict, LANGS, STATS_PATH } from "@/lib/i18n";
 import type { Stats as StatsData } from "@/lib/stats";
 import { Page } from "./Page";
 import { Stats, StatsView } from "./Stats";
@@ -69,7 +69,7 @@ describe("stats page", () => {
         </Page>,
       );
       const footer = html.slice(html.indexOf("<footer"));
-      expect(footer, lang).toContain(`href="/${lang}/stats"`);
+      expect(footer, lang).toContain(`href="${STATS_PATH[lang]}"`);
       expect(footer, lang).toContain(dict[lang].footer.stats);
     }
   });

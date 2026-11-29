@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import Site from "./Site";
-import { dict, LANGS, RELEASES_URL, REPO_URL } from "@/lib/i18n";
+import { dict, LANGS, RELEASES_URL, REPO_URL, STATS_PATH } from "@/lib/i18n";
 
 describe.each(LANGS)("site in %s", (lang) => {
   const html = renderToStaticMarkup(<Site lang={lang} stats={null} />);
@@ -81,7 +81,7 @@ describe.each(LANGS)("family layout in %s", (lang) => {
 
   it("ends the footer with the same row as Cuts, the plugin's pages then Stats then GitHub then the credit, so the family reads as one", () => {
     const row = footer.slice(footer.indexOf('data-testid="footer-links"'));
-    const order = [`href="${RELEASES_URL}"`, `href="/${lang}/stats"`, `href="${REPO_URL}"`, 'href="https://vicent.io"'].map((s) => row.indexOf(s));
+    const order = [`href="${RELEASES_URL}"`, `href="${STATS_PATH[lang]}"`, `href="${REPO_URL}"`, 'href="https://vicent.io"'].map((s) => row.indexOf(s));
     expect(order.every((i) => i > -1)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(row).toContain(`${t.footer.by} <a href="https://vicent.io"`);

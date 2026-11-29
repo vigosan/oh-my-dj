@@ -5,6 +5,8 @@ export type Lang = "en" | "es";
 export const LANGS: Lang[] = ["en", "es"];
 
 export const SITE_URL = "https://oh-my-dj.vicent.io";
+
+export const STATS_PATH: Record<Lang, string> = { en: "/en/stats", es: "/es/estadisticas" };
 export const REPO_URL = "https://github.com/vigosan/oh-my-dj";
 export const RELEASES_URL = "https://github.com/vigosan/oh-my-dj/releases";
 

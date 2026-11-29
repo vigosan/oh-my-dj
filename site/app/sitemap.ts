@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { LANGS, SITE_URL } from "@/lib/i18n";
+import { LANGS, SITE_URL, STATS_PATH } from "@/lib/i18n";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const home = LANGS.map((lang) => ({
@@ -14,13 +14,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   }));
   const stats = LANGS.map((lang) => ({
-    url: `${SITE_URL}/${lang}/stats`,
+    url: `${SITE_URL}${STATS_PATH[lang]}`,
     changeFrequency: "daily" as const,
     priority: 0.5,
     alternates: {
       languages: {
-        en: `${SITE_URL}/en/stats`,
-        es: `${SITE_URL}/es/stats`,
+        en: `${SITE_URL}${STATS_PATH.en}`,
+        es: `${SITE_URL}${STATS_PATH.es}`,
       },
     },
   }));

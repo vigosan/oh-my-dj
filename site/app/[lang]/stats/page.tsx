@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Stats } from "@/components/Stats";
-import { dict, LANGS, SITE_URL, type Lang } from "@/lib/i18n";
+import { dict, LANGS, SITE_URL, STATS_PATH, type Lang } from "@/lib/i18n";
 
 function isLang(value: string): value is Lang {
   return (LANGS as string[]).includes(value);
@@ -15,10 +15,10 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     title,
     description: dict[lang].stats.lede,
     alternates: {
-      canonical: `${SITE_URL}/${lang}/stats`,
-      languages: { en: `${SITE_URL}/en/stats`, es: `${SITE_URL}/es/stats` },
+      canonical: `${SITE_URL}${STATS_PATH[lang]}`,
+      languages: { en: `${SITE_URL}${STATS_PATH.en}`, es: `${SITE_URL}${STATS_PATH.es}` },
     },
-    openGraph: { title, description: dict[lang].stats.lede, url: `${SITE_URL}/${lang}/stats`, siteName: "Oh My DJ", type: "website" },
+    openGraph: { title, description: dict[lang].stats.lede, url: `${SITE_URL}${STATS_PATH[lang]}`, siteName: "Oh My DJ", type: "website" },
   };
 }
 

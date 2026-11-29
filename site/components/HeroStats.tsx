@@ -1,4 +1,4 @@
-import { dict, type Lang } from "@/lib/i18n";
+import { dict, type Lang, STATS_PATH } from "@/lib/i18n";
 import { installsInLast, type Stats, totalInstalls } from "@/lib/stats";
 import { link } from "./Page";
 import { formatter } from "./Stats";
@@ -51,7 +51,7 @@ export function HeroStats({ lang, stats }: { lang: Lang; stats: Stats }) {
           </>
         )}
       </span>
-      <a data-testid="hero-stats-link" href={`/${lang}/stats`} className={`${link} -my-1.5 inline-block py-1.5`}>
+      <a data-testid="hero-stats-link" href={STATS_PATH[lang]} className={`${link} -my-1.5 inline-block py-1.5`}>
         {t.footer.stats} →
       </a>
     </p>

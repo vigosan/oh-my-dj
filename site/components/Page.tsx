@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { dict, type Lang, RELEASES_URL, REPO_URL } from "@/lib/i18n";
+import { dict, type Lang, RELEASES_URL, REPO_URL, STATS_PATH } from "@/lib/i18n";
 import { LangSwitch } from "./LangSwitch";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
@@ -57,7 +57,7 @@ export function Page({ lang, current, children }: { lang: Lang; current: "home" 
           <a href={RELEASES_URL} className={quiet}>
             Releases
           </a>
-          <Link href={`/${lang}/stats`} className={quiet}>
+          <Link href={STATS_PATH[lang]} className={quiet}>
             {t.footer.stats}
           </Link>
           <a href={REPO_URL} className={quiet}>

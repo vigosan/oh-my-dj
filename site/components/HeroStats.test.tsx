@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { LANGS } from "@/lib/i18n";
+import { LANGS, STATS_PATH } from "@/lib/i18n";
 import type { Stats } from "@/lib/stats";
 import { HeroStats } from "./HeroStats";
 import Site from "./Site";
@@ -34,7 +34,7 @@ describe("hero stats", () => {
   });
 
   it("links the stats page in each language", () => {
-    for (const lang of LANGS) expect(render(stats, lang)).toMatch(new RegExp(`data-testid="hero-stats-link" href="/${lang}/stats"`));
+    for (const lang of LANGS) expect(render(stats, lang)).toMatch(new RegExp(`data-testid="hero-stats-link" href="${STATS_PATH[lang]}"`));
   });
 });
 
