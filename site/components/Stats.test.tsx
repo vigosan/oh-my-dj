@@ -75,6 +75,15 @@ describe("stats page", () => {
     expect(text(view(stats), "stats-version-mac-0.7.0")).toBe("7");
   });
 
+  it("keeps each system's number next to its name and the split readable in dark mode, so the quiet lines never break apart or vanish", () => {
+    const html = view(stats);
+    const pair = html.match(/<span data-testid="stats-version-windows-pair-0\.7\.0"[^>]*>(.*?)<\/span>([^<]*)<\/span>/);
+    expect(pair?.[0]).toContain("whitespace-nowrap");
+    expect(pair?.[1]).toMatch(/>9$/);
+    expect(pair?.[2]).toBe(" Windows");
+    expect(html).toMatch(/data-testid="stats-split"[^>]*dark:text-gray-400/);
+  });
+
   it("shows no weekly figures, weekly chart or reconstruction note, since GitHub keeps no daily history and the owner shows nothing it would have to estimate", () => {
     const html = view(stats);
     for (const testid of ["stats-week", "stats-month", "stats-weekly", "stats-measured-since"]) expect(html).not.toContain(`data-testid="${testid}"`);

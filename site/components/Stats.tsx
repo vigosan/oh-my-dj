@@ -26,7 +26,7 @@ export function StatsView({ lang, stats }: { lang: Lang; stats: StatsData }) {
         <p data-testid="stats-total" className="text-6xl font-semibold tracking-tight tabular-nums text-gray-900 sm:text-7xl dark:text-gray-50">
           {format.number(totalInstalls(stats))}
         </p>
-        <p className="text-sm text-gray-500">
+        <p data-testid="stats-split" className="text-sm text-gray-500 dark:text-gray-400">
           {PLATFORMS.map((key, i) => (
             <Fragment key={key}>
               {i > 0 && (
@@ -74,10 +74,12 @@ export function StatsView({ lang, stats }: { lang: Lang; stats: StatsData }) {
                             ·
                           </span>
                         )}
-                        <span data-testid={`stats-version-${key}-${v.version}`} className="font-mono text-gray-700 dark:text-gray-300">
-                          {format.number(v[key])}
-                        </span>{" "}
-                        {t[key]}
+                        <span data-testid={`stats-version-${key}-pair-${v.version}`} className="whitespace-nowrap">
+                          <span data-testid={`stats-version-${key}-${v.version}`} className="font-mono text-gray-700 dark:text-gray-300">
+                            {format.number(v[key])}
+                          </span>{" "}
+                          {t[key]}
+                        </span>
                       </Fragment>
                     ))}
                   </td>
