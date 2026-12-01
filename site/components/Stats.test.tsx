@@ -86,6 +86,11 @@ describe("stats page", () => {
     expect(view(stats, "en")).toContain("November 1");
   });
 
+  it("explains in each language why the version rows add up to less than the total, so the gap never reads as a mistake", () => {
+    expect(view(stats, "en")).toMatch(/prereleases and versions older than the 8 listed/);
+    expect(view(stats)).toMatch(/versiones de prueba y las anteriores a las 8 de la tabla/);
+  });
+
   it("explains that the figures could not be loaded instead of showing an empty page when GitHub fails", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.stubGlobal("fetch", async () => new Response("", { status: 500 }));
