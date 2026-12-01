@@ -24,13 +24,10 @@ describe("hero stats", () => {
     expect(text(render(stats, "en"), "hero-stats-total")).toBe("1,311");
   });
 
-  it("counts the downloads of the last seven days", () => {
-    expect(text(render(stats), "hero-stats-week")).toBe("+121");
-  });
-
-  it("leaves the weekly figure out when the week brought no downloads, since it would read as nobody downloads this next to the button", () => {
-    const flat = { ...stats, days: stats.days.map((d) => ({ ...d, mac: 371, windows: 928, linux: 12 })) };
-    expect(render(flat)).not.toContain("hero-stats-week");
+  it("shows only the real total, with no weekly figure or curve, since GitHub keeps no daily history and those would be estimates", () => {
+    const html = render(stats);
+    expect(html).not.toContain("hero-stats-week");
+    expect(html).not.toContain("<svg");
   });
 
   it("links the stats page in each language", () => {
