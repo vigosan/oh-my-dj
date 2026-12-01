@@ -63,6 +63,18 @@ describe("stats page", () => {
     expect(text(html, "stats-version-linux-0.7.0")).toBe("2");
   });
 
+  it("heads each version with its total downloads and folds the systems into one column, so the table reads like the hero figure", () => {
+    for (const lang of LANGS) {
+      const t = dict[lang].stats;
+      const html = view(stats, lang);
+      const head = html.slice(html.indexOf("<thead>"), html.indexOf("</thead>"));
+      expect(head.match(/<tr/g), lang).toHaveLength(1);
+      expect([...head.matchAll(/<th[^>]*>([^<]*)<\/th>/g)].map((m) => m[1]), lang).toEqual([t.versionsVersion, t.versionsDownloads, t.versionsBySystem]);
+    }
+    expect(text(view(stats), "stats-version-downloads-0.7.0")).toBe("18");
+    expect(text(view(stats), "stats-version-mac-0.7.0")).toBe("7");
+  });
+
   it("shows no weekly figures, weekly chart or reconstruction note, since GitHub keeps no daily history and the owner shows nothing it would have to estimate", () => {
     const html = view(stats);
     for (const testid of ["stats-week", "stats-month", "stats-weekly", "stats-measured-since"]) expect(html).not.toContain(`data-testid="${testid}"`);

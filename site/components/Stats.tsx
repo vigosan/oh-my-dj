@@ -46,28 +46,44 @@ export function StatsView({ lang, stats }: { lang: Lang; stats: StatsData }) {
       <article data-testid="stats-versions" className="flex flex-col gap-6">
         <h2 className={heading}>{t.versionsTitle}</h2>
         <p className="max-w-2xl text-pretty">{t.versionsText}</p>
-        <table className="w-full text-sm tabular-nums">
+        <table className="w-full max-w-lg text-sm tabular-nums">
           <thead>
             <tr className="text-xs text-gray-500">
-              <td />
-              {PLATFORMS.map((key) => (
-                <th key={key} className="pb-2 pl-3 text-right font-medium">
-                  {t[key]}
-                </th>
-              ))}
+              <th className="pb-2 text-left font-medium">{t.versionsVersion}</th>
+              <th className="pb-2 pl-6 text-right font-medium">{t.versionsDownloads}</th>
+              <th className="pb-2 pl-6 text-right font-medium">{t.versionsBySystem}</th>
             </tr>
           </thead>
           <tbody>
-            {stats.versions.map((v) => (
-              <tr key={v.version} className="border-t border-gray-200 dark:border-gray-800">
-                <th className="py-2 text-left font-mono text-xs font-normal text-gray-800 dark:text-gray-100">{v.version}</th>
-                {PLATFORMS.map((key) => (
-                  <td key={key} data-testid={`stats-version-${key}-${v.version}`} className="py-2 pl-3 text-right font-mono">
-                    {format.number(v[key])}
+            {stats.versions.map((v) => {
+              const downloads = v.mac + v.windows + v.linux;
+              return (
+                <tr key={v.version} className="border-t border-gray-200 dark:border-gray-800">
+                  <th className="py-2.5 text-left font-mono text-xs font-normal text-gray-800 dark:text-gray-100">{v.version}</th>
+                  <td
+                    data-testid={`stats-version-downloads-${v.version}`}
+                    className={`py-2.5 pl-6 text-right font-mono ${downloads > 0 ? "font-semibold text-gray-900 dark:text-gray-50" : "text-gray-400 dark:text-gray-600"}`}
+                  >
+                    {format.number(downloads)}
                   </td>
-                ))}
-              </tr>
-            ))}
+                  <td className="py-2.5 pl-6 text-right text-xs text-gray-500">
+                    {PLATFORMS.map((key, i) => (
+                      <Fragment key={key}>
+                        {i > 0 && (
+                          <span aria-hidden className="mx-1.5 text-gray-300 dark:text-gray-700">
+                            ·
+                          </span>
+                        )}
+                        <span data-testid={`stats-version-${key}-${v.version}`} className="font-mono text-gray-700 dark:text-gray-300">
+                          {format.number(v[key])}
+                        </span>{" "}
+                        {t[key]}
+                      </Fragment>
+                    ))}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </article>

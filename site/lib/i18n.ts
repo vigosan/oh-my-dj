@@ -131,6 +131,9 @@ export type Dict = {
     linux: string;
     versionsTitle: string;
     versionsText: string;
+    versionsVersion: string;
+    versionsDownloads: string;
+    versionsBySystem: string;
     howTitle: string;
     how: string[];
     error: string;
@@ -255,7 +258,10 @@ export const dict: Record<Lang, Dict> = {
       windows: "Windows",
       linux: "Linux",
       versionsTitle: "Latest versions",
-      versionsText: "How many times each version was downloaded for each system.",
+      versionsText: "How many times each version was downloaded, and for which system.",
+      versionsVersion: "Version",
+      versionsDownloads: "Downloads",
+      versionsBySystem: "By system",
       howTitle: "How it's counted",
       how: [
         "Each download of the macOS .pkg, the Windows .zip or the Linux .deb counts once.",
@@ -382,7 +388,10 @@ export const dict: Record<Lang, Dict> = {
       windows: "Windows",
       linux: "Linux",
       versionsTitle: "Últimas versiones",
-      versionsText: "Cuántas veces se ha descargado cada versión para cada sistema.",
+      versionsText: "Cuántas veces se ha descargado cada versión y para qué sistema.",
+      versionsVersion: "Versión",
+      versionsDownloads: "Descargas",
+      versionsBySystem: "Por sistema",
       howTitle: "Cómo se cuenta",
       how: [
         "Cada descarga del .pkg de macOS, el .zip de Windows o el .deb de Linux cuenta una vez.",
