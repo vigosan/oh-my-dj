@@ -32,6 +32,25 @@ describe("stats page", () => {
     expect(text(html, "stats-linux")).toBe("1");
   });
 
+  it("names what the big number counts above it, so nobody reads downloads as people or new installs", () => {
+    for (const lang of LANGS) {
+      const html = view(stats, lang);
+      const label = text(html, "stats-total-label") ?? "";
+      expect(html.indexOf('data-testid="stats-total-label"'), lang).toBeLessThan(html.indexOf('data-testid="stats-total"'));
+      expect(label, lang).toMatch(lang === "es" ? /^Descargas/ : /^Downloads/);
+      for (const copy of [label, dict[lang].stats.title, dict[lang].stats.lede]) expect(copy, lang).not.toMatch(/people|users|\bnew\b|install|gente|personas|usuari|nuev|instala/i);
+    }
+  });
+
+  it("puts the split by system on one quiet line under the total, so the hero stays one figure", () => {
+    const html = view(stats);
+    const line = html.slice(html.indexOf('data-testid="stats-total"'), html.indexOf('data-testid="stats-versions"'));
+    expect(line.indexOf('data-testid="stats-mac"')).toBeGreaterThan(0);
+    expect(line.indexOf('data-testid="stats-windows"')).toBeGreaterThan(line.indexOf('data-testid="stats-mac"'));
+    expect(line.indexOf('data-testid="stats-linux"')).toBeGreaterThan(line.indexOf('data-testid="stats-windows"'));
+    expect(line.match(/<span aria-hidden="true"[^>]*>·<\/span>/g)).toHaveLength(2);
+  });
+
   it("groups thousands, since Spanish leaves four-digit numbers ungrouped and they read as a year", () => {
     const big = { ...stats, totals: { mac: 1200, windows: 0, linux: 0 } };
     expect(text(view(big), "stats-total")).toBe("1.200");

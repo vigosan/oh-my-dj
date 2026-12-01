@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { dict, type Lang } from "@/lib/i18n";
 import { fetchStats, type Stats as StatsData, totalInstalls } from "@/lib/stats";
 import { Page } from "./Page";
@@ -13,32 +14,33 @@ export function formatter(lang: Lang) {
   };
 }
 
-function Figure({ value, label, testid }: { value: string; label: string; testid: string }) {
-  return (
-    <div className="flex flex-col gap-0.5 border-t border-gray-200 pt-3 dark:border-gray-800">
-      <span data-testid={testid} className="text-2xl font-semibold tabular-nums text-gray-900 dark:text-gray-50">
-        {value}
-      </span>
-      <span className="text-sm">{label}</span>
-    </div>
-  );
-}
-
 export function StatsView({ lang, stats }: { lang: Lang; stats: StatsData }) {
   const t = dict[lang].stats;
   const format = formatter(lang);
   return (
     <>
       <section className="flex flex-col gap-3">
+        <p data-testid="stats-total-label" className="text-pretty">
+          {t.total.replace("{date}", format.day(stats.since))}
+        </p>
         <p data-testid="stats-total" className="text-6xl font-semibold tracking-tight tabular-nums text-gray-900 sm:text-7xl dark:text-gray-50">
           {format.number(totalInstalls(stats))}
         </p>
-        <p>{t.total.replace("{date}", format.day(stats.since))}</p>
-        <div className="mt-5 grid gap-4 sm:grid-cols-3">
-          {PLATFORMS.map((key) => (
-            <Figure key={key} value={format.number(stats.totals[key])} label={t[key]} testid={`stats-${key}`} />
+        <p className="text-sm text-gray-500">
+          {PLATFORMS.map((key, i) => (
+            <Fragment key={key}>
+              {i > 0 && (
+                <span aria-hidden className="mx-1.5 text-gray-300 dark:text-gray-700">
+                  ·
+                </span>
+              )}
+              <span data-testid={`stats-${key}`} className="tabular-nums text-gray-900 dark:text-gray-50">
+                {format.number(stats.totals[key])}
+              </span>{" "}
+              {t[key]}
+            </Fragment>
           ))}
-        </div>
+        </p>
       </section>
 
       <article data-testid="stats-versions" className="flex flex-col gap-6">
