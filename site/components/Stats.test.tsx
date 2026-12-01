@@ -8,10 +8,8 @@ import { Stats, StatsView } from "./Stats";
 afterEach(() => vi.unstubAllGlobals());
 
 const stats: StatsData = {
-  days: [
-    { date: "2026-10-25", mac: 5, windows: 4, linux: 0, estimated: true },
-    { date: "2026-11-01", mac: 22, windows: 11, linux: 1 },
-  ],
+  since: "2026-11-01",
+  totals: { mac: 22, windows: 11, linux: 1 },
   versions: [
     { version: "0.7.0", mac: 7, windows: 9, linux: 2 },
     { version: "0.6.2", mac: 2, windows: 1, linux: 0 },
@@ -23,7 +21,7 @@ const text = (html: string, testid: string) => html.match(new RegExp(`data-testi
 const view = (s: StatsData, lang: "en" | "es" = "es") => renderToStaticMarkup(<StatsView lang={lang} stats={s} />);
 
 describe("stats page", () => {
-  it("heads with the downloads of every system on the latest day", () => {
+  it("heads with today's downloads of every system", () => {
     expect(text(view(stats), "stats-total")).toBe("34");
   });
 
@@ -35,7 +33,7 @@ describe("stats page", () => {
   });
 
   it("groups thousands, since Spanish leaves four-digit numbers ungrouped and they read as a year", () => {
-    const big = { ...stats, days: [{ date: "2026-11-01", mac: 1200, windows: 0, linux: 0 }] };
+    const big = { ...stats, totals: { mac: 1200, windows: 0, linux: 0 } };
     expect(text(view(big), "stats-total")).toBe("1.200");
   });
 
@@ -46,9 +44,15 @@ describe("stats page", () => {
     expect(text(html, "stats-version-linux-0.7.0")).toBe("2");
   });
 
-  it("says from which day the history stops being a reconstruction, in each language, so nobody reads the estimate as measured", () => {
-    expect(text(view(stats), "stats-measured-since")).toContain("1 de noviembre");
-    expect(text(view(stats, "en"), "stats-measured-since")).toContain("November 1");
+  it("shows no weekly figures, weekly chart or reconstruction note, since GitHub keeps no daily history and the owner shows nothing it would have to estimate", () => {
+    const html = view(stats);
+    for (const testid of ["stats-week", "stats-month", "stats-weekly", "stats-measured-since"]) expect(html).not.toContain(`data-testid="${testid}"`);
+    expect(html).not.toContain("<svg");
+  });
+
+  it("dates the total from the first release in each language", () => {
+    expect(view(stats)).toContain("1 de noviembre");
+    expect(view(stats, "en")).toContain("November 1");
   });
 
   it("explains that the figures could not be loaded instead of showing an empty page when GitHub fails", async () => {

@@ -129,14 +129,10 @@ export type Dict = {
     mac: string;
     windows: string;
     linux: string;
-    lastWeek: string;
-    lastMonth: string;
-    weeklyTitle: string;
     versionsTitle: string;
     versionsText: string;
     howTitle: string;
     how: string[];
-    measuredSince: string;
     error: string;
   };
   footer: { donate: string; by: string; stats: string };
@@ -258,9 +254,6 @@ export const dict: Record<Lang, Dict> = {
       mac: "macOS",
       windows: "Windows",
       linux: "Linux",
-      lastWeek: "in the last 7 days",
-      lastMonth: "in the last 30 days",
-      weeklyTitle: "Downloads per week",
       versionsTitle: "Latest versions",
       versionsText: "How many times each version was downloaded for each system.",
       howTitle: "How it's counted",
@@ -270,7 +263,6 @@ export const dict: Record<Lang, Dict> = {
         "Updating means downloading the new version, so updates count as downloads too.",
         "Bots that fetch every file are counted too, since nothing tells them apart from people.",
       ],
-      measuredSince: "GitHub only keeps today's total. Everything before {date} is rebuilt from each version's date.",
       error: "The figures could not be loaded. Try reloading the page.",
     },
   },
@@ -389,9 +381,6 @@ export const dict: Record<Lang, Dict> = {
       mac: "macOS",
       windows: "Windows",
       linux: "Linux",
-      lastWeek: "en los últimos 7 días",
-      lastMonth: "en los últimos 30 días",
-      weeklyTitle: "Descargas por semana",
       versionsTitle: "Últimas versiones",
       versionsText: "Cuántas veces se ha descargado cada versión para cada sistema.",
       howTitle: "Cómo se cuenta",
@@ -401,7 +390,6 @@ export const dict: Record<Lang, Dict> = {
         "Actualizar es descargar la nueva versión, así que las actualizaciones también cuentan como descargas.",
         "También cuentan los bots que descargan todos los archivos, porque no hay forma de distinguirlos de las personas.",
       ],
-      measuredSince: "GitHub solo guarda el total de hoy. Todo lo anterior al {date} se reconstruye a partir de la fecha de cada versión.",
       error: "No se han podido cargar las cifras. Prueba a recargar la página.",
     },
   },

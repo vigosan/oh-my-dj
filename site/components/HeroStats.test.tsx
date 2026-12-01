@@ -6,11 +6,8 @@ import { HeroStats } from "./HeroStats";
 import Site from "./Site";
 
 const stats: Stats = {
-  days: [
-    { date: "2026-11-01", mac: 300, windows: 800, linux: 10 },
-    { date: "2026-11-04", mac: 335, windows: 845, linux: 10 },
-    { date: "2026-11-11", mac: 371, windows: 928, linux: 12 },
-  ],
+  since: "2026-06-01",
+  totals: { mac: 371, windows: 928, linux: 12 },
   versions: [],
 };
 

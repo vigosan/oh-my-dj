@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchStats, installsInLast, releaseTotals, snapshot, type StatsRelease, totalInstalls, weeklyInstalls } from "./stats";
+import { fetchStats, releaseTotals, snapshot, type StatsRelease, totalInstalls } from "./stats";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -25,38 +25,22 @@ describe("releaseTotals", () => {
 
 describe("snapshot", () => {
   const releases = [release("0.1.0", "2026-06-01T00:00:00Z", [10, 4, 0, 3]), release("0.2.0", "2026-06-11T00:00:00Z", [6, 2, 2, 0])];
-  const stats = snapshot(releases, "2026-06-21T10:00:00Z");
+  const stats = snapshot(releases);
 
-  it("ends on today's exact totals of every release, the same sum the download section shows", () => {
-    expect(stats.days.at(-1)).toEqual({ date: "2026-06-21", mac: 16, windows: 6, linux: 2 });
+  it("totals today's exact downloads of every release, the same sum the download section shows", () => {
+    expect(stats.totals).toEqual({ mac: 16, windows: 6, linux: 2 });
     expect(totalInstalls(stats)).toBe(24);
   });
 
-  it("marks every earlier day as estimated, since GitHub only gives today's count and the history is rebuilt from the release dates", () => {
-    expect(stats.days.slice(0, -1).every((d) => d.estimated)).toBe(true);
-    expect(stats.days[0].date).toBe("2026-06-01");
+  it("dates the count from the first release and keeps no daily history, since GitHub only gives today's totals and anything per day would be an estimate", () => {
+    expect(stats.since).toBe("2026-06-01");
+    expect(stats).not.toHaveProperty("days");
   });
 
   it("lists the versions newest first and keeps prereleases out, so a test build never reads as a release", () => {
-    const withBeta = snapshot([...releases, release("0.3.0-beta", "2026-06-15T00:00:00Z", [5, 5, 5, 0], true)], "2026-06-21T10:00:00Z");
+    const withBeta = snapshot([...releases, release("0.3.0-beta", "2026-06-15T00:00:00Z", [5, 5, 5, 0], true)]);
     expect(withBeta.versions.map((v) => v.version)).toEqual(["0.2.0", "0.1.0"]);
     expect(withBeta.versions[0]).toEqual({ version: "0.2.0", mac: 6, windows: 2, linux: 2 });
-  });
-});
-
-describe("installsInLast and weeklyInstalls", () => {
-  const days = [
-    { date: "2026-06-01", mac: 0, windows: 0, linux: 0 },
-    { date: "2026-06-08", mac: 3, windows: 1, linux: 0 },
-    { date: "2026-06-15", mac: 5, windows: 2, linux: 1 },
-  ];
-
-  it("counts the downloads of every system in the last days", () => {
-    expect(installsInLast(days, 7)).toBe(4);
-  });
-
-  it("splits the history into weeks starting on Monday", () => {
-    expect(weeklyInstalls(days).map((w) => w.mac + w.windows + w.linux)).toEqual([0, 4, 4]);
   });
 });
 
