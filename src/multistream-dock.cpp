@@ -154,12 +154,24 @@ MultistreamDock::MultistreamDock(QWidget *parent) : QWidget(parent)
 
 	obsStreaming_ = obs_frontend_streaming_active();
 
+	reload();
+}
+
+void MultistreamDock::reload()
+{
+	engine_.stop();
 	updating_ = true;
+	while (table_->rowCount() > 0)
+		table_->removeRow(0);
 	StreamConfig config = LoadStreamConfig();
 	sync_->setChecked(config.syncWithObs);
 	for (const StreamTarget &target : config.targets)
 		addRow(target);
 	updating_ = false;
+	if (obsStreaming_ && sync_->isChecked()) {
+		engine_.setTargets(collectTargets());
+		engine_.start(/*useMainEncoders=*/true);
+	}
 	emitSummary();
 }
 

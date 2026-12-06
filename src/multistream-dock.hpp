@@ -26,6 +26,7 @@ public:
 	void onObsStreamingStarted();  // forwarded from OBS frontend events
 	void onObsStreamingStopping();
 	void persist();
+	void reload();
 	void pushSummary();  // re-broadcast platforms + status (for late subscribers)
 
 signals:

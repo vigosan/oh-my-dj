@@ -62,6 +62,18 @@ void OnFrontendEvent(enum obs_frontend_event event, void *)
 		if (g_multistream)
 			g_multistream->onObsStreamingStopping();
 		break;
+	case OBS_FRONTEND_EVENT_PROFILE_CHANGING:
+		if (g_rotation)
+			g_rotation->persist();
+		if (g_multistream)
+			g_multistream->persist();
+		break;
+	case OBS_FRONTEND_EVENT_PROFILE_CHANGED:
+		if (g_rotation)
+			g_rotation->reload();
+		if (g_multistream)
+			g_multistream->reload();
+		break;
 	case OBS_FRONTEND_EVENT_EXIT:
 		if (g_rotation)
 			g_rotation->persist();

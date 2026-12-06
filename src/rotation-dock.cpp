@@ -109,7 +109,14 @@ RotationDock::RotationDock(QWidget *parent) : QWidget(parent)
 	connect(&engine_, &RotationEngine::stepChanged, this, &RotationDock::onStepChanged);
 	connect(tick_, &QTimer::timeout, this, &RotationDock::refreshStatus);
 
+	reload();
+}
+
+void RotationDock::reload()
+{
 	updating_ = true;
+	while (table_->rowCount() > 0)
+		table_->removeRow(0);
 	RotationConfig config = LoadRotationConfig();
 	for (const RotationStep &step : config.steps)
 		addRow(step);

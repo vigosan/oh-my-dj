@@ -28,6 +28,7 @@ public:
 	void onSceneChanged();                                    // forwarded from the OBS frontend event
 	void setObsStreaming(bool on); // the flow only runs while OBS streams
 	void persist();                // flush to disk (on OBS exit)
+	void reload();
 	void pushSummary();            // re-broadcast the current status (for late subscribers)
 
 	// Live controls, driven from the overview's quick-action bar.
