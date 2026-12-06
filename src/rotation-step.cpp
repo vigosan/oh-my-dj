@@ -1,5 +1,7 @@
 #include "rotation-step.hpp"
 
+#include <algorithm>
+
 namespace ohmydj {
 
 long long RandomizedSeconds(const RotationStep &step, long long roll)
@@ -78,6 +80,17 @@ int ResolveShuffleIndex(const std::vector<RotationStep> &steps, int current, int
 
 	const int size = static_cast<int>(candidates.size());
 	return candidates[((roll % size) + size) % size];
+}
+
+std::vector<RotationStep> WithoutMissingScenes(const std::vector<RotationStep> &steps,
+					       const std::vector<std::string> &existingScenes)
+{
+	std::vector<RotationStep> result = steps;
+	for (RotationStep &step : result) {
+		if (std::find(existingScenes.begin(), existingScenes.end(), step.scene) == existingScenes.end())
+			step.enabled = false;
+	}
+	return result;
 }
 
 } // namespace ohmydj

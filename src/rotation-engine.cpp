@@ -49,6 +49,18 @@ void ApplyTransitionByName(const std::string &name)
 	obs_frontend_source_list_free(&transitions);
 }
 
+std::vector<std::string> ObsSceneNames()
+{
+	std::vector<std::string> names;
+	char **scenes = obs_frontend_get_scene_names();
+	if (scenes) {
+		for (char **name = scenes; *name; ++name)
+			names.emplace_back(*name);
+		bfree(scenes);
+	}
+	return names;
+}
+
 std::string ConfigFilePath()
 {
 	char *profile = obs_frontend_get_current_profile_path();
@@ -163,15 +175,21 @@ void RotationEngine::park()
 	}
 }
 
+int RotationEngine::nextIndex() const
+{
+	return shuffle_ ? -1 : ResolveNextIndex(WithoutMissingScenes(steps_, ObsSceneNames()), current_);
+}
+
 void RotationEngine::advance()
 {
 	const int count = static_cast<int>(steps_.size());
+	const std::vector<RotationStep> available = WithoutMissingScenes(steps_, ObsSceneNames());
 	int next;
 	if (shuffle_) {
 		const int roll = count > 0 ? static_cast<int>(rng_() % static_cast<unsigned>(count)) : 0;
-		next = ResolveShuffleIndex(steps_, current_, previous_, roll);
+		next = ResolveShuffleIndex(available, current_, previous_, roll);
 	} else {
-		next = ResolveNextIndex(steps_, current_);
+		next = ResolveNextIndex(available, current_);
 	}
 	if (next < 0) {
 		park();

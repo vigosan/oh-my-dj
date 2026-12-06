@@ -48,7 +48,7 @@ public:
 
 	// Where the flow goes when the active step ends (-1 if there is no flow, or
 	// in shuffle mode where the next step is decided randomly at advance time).
-	int nextIndex() const { return shuffle_ ? -1 : ResolveNextIndex(steps_, current_); }
+	int nextIndex() const;
 
 	// Seconds left on the active step, or -1 when parked/idle.
 	int remainingSeconds() const

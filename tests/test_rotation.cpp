@@ -305,6 +305,50 @@ static void test_resolve_repeated_scene_cycle()
 	CHECK(ResolveNextIndex(flow, 3) == 0); // Main 3 -> Main 1, cycle restarts
 }
 
+static void test_missing_scene_is_skipped()
+{
+	std::printf("a deleted scene is skipped in order and in shuffle\n");
+	std::vector<RotationStep> steps(3);
+	steps[0].scene = "CAM 1";
+	steps[1].scene = "GONE";
+	steps[2].scene = "CAM 3";
+	const auto live = WithoutMissingScenes(steps, {"CAM 1", "CAM 3"});
+	CHECK(live.size() == 3);
+	CHECK(!live[1].enabled);
+	CHECK(ResolveNextIndex(live, 0) == 2);
+	for (int roll = 0; roll < 6; ++roll)
+		CHECK(ResolveShuffleIndex(live, 0, -1, roll) == 2);
+}
+
+static void test_missing_scene_jump_target_falls_through()
+{
+	std::printf("a jump to a deleted scene falls through to the next step\n");
+	std::vector<RotationStep> steps(3);
+	steps[0].scene = "CAM 1";
+	steps[0].onExpire = "GONE";
+	steps[1].scene = "CAM 2";
+	steps[2].scene = "GONE";
+	CHECK(ResolveNextIndex(WithoutMissingScenes(steps, {"CAM 1", "CAM 2"}), 0) == 1);
+}
+
+static void test_all_scenes_missing()
+{
+	std::printf("with every scene deleted there is nothing to rotate to\n");
+	std::vector<RotationStep> steps(2);
+	steps[0].scene = "A";
+	steps[1].scene = "B";
+	CHECK(ResolveNextIndex(WithoutMissingScenes(steps, {}), 0) == -1);
+}
+
+static void test_disabled_step_stays_disabled()
+{
+	std::printf("an existing but disabled step is not re-enabled\n");
+	std::vector<RotationStep> steps(1);
+	steps[0].scene = "CAM 1";
+	steps[0].enabled = false;
+	CHECK(!WithoutMissingScenes(steps, {"CAM 1"})[0].enabled);
+}
+
 int main()
 {
 	test_unit_conversion();
@@ -326,6 +370,10 @@ int main()
 	test_shuffle_skips_disabled();
 	test_shuffle_disabled_edge_cases();
 	test_resolve_repeated_scene_cycle();
+	test_missing_scene_is_skipped();
+	test_missing_scene_jump_target_falls_through();
+	test_all_scenes_missing();
+	test_disabled_step_stays_disabled();
 
 	if (g_failures == 0) {
 		std::printf("\nAll rotation tests passed.\n");

@@ -46,4 +46,7 @@ int ResolveNextIndex(const std::vector<RotationStep> &steps, int fromIndex);
 // Pure logic, no OBS/Qt/RNG dependencies, so it is unit-testable on its own.
 int ResolveShuffleIndex(const std::vector<RotationStep> &steps, int current, int previous, int roll);
 
+std::vector<RotationStep> WithoutMissingScenes(const std::vector<RotationStep> &steps,
+					       const std::vector<std::string> &existingScenes);
+
 } // namespace ohmydj
