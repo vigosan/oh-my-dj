@@ -15,7 +15,6 @@ namespace ohmydj {
 
 namespace {
 
-constexpr int kReconnectDelayMs = 5000;
 constexpr int kHealthIntervalMs = 1000;
 
 // A target is ready to go live when it is on and has somewhere to send to: a
@@ -48,6 +47,7 @@ struct OutputContext {
 	obs_output_t *output = nullptr;
 	obs_service_t *service = nullptr;
 	uint64_t lastBytes = 0; // cumulative bytes at the previous health sample
+	int attempts = 0;
 };
 
 struct MultistreamEngine::Impl {
@@ -55,6 +55,7 @@ struct MultistreamEngine::Impl {
 	int videoBitrate = 6000;
 	bool running = false;
 	bool ownEncoders = false; // true => we created venc/aenc and must release them
+	int generation = 0;
 
 	obs_encoder_t *venc = nullptr;
 	obs_encoder_t *aenc = nullptr;
@@ -75,7 +76,11 @@ static void EmitStatus(OutputContext *ctx, StreamStatus status)
 
 static void OnOutputStart(void *data, calldata_t *)
 {
-	EmitStatus(static_cast<OutputContext *>(data), StreamStatus::Live);
+	auto *ctx = static_cast<OutputContext *>(data);
+	MultistreamEngine *engine = ctx->engine;
+	const int index = ctx->index;
+	QMetaObject::invokeMethod(
+		engine, [engine, index]() { engine->onOutputLive(index); }, Qt::QueuedConnection);
 }
 
 static void OnOutputStop(void *data, calldata_t *cd)
@@ -136,6 +141,8 @@ void MultistreamEngine::start(bool useMainEncoders)
 	}
 	if (!any)
 		return;
+
+	d_->running = true;
 
 	if (useMainEncoders) {
 		// Borrow OBS's main streaming encoders: one encode feeds both OBS's
@@ -203,11 +210,12 @@ void MultistreamEngine::start(bool useMainEncoders)
 		d_->outputs.push_back(ctx);
 
 		emit targetStatusChanged(i, static_cast<int>(StreamStatus::Connecting));
-		if (!obs_output_start(output))
+		if (!obs_output_start(output)) {
 			emit targetStatusChanged(i, static_cast<int>(StreamStatus::Error));
+			reconnect(i);
+		}
 	}
 
-	d_->running = true;
 	d_->healthTimer.start();
 	emit runningChanged(true);
 }
@@ -218,6 +226,7 @@ void MultistreamEngine::stop()
 		return;
 
 	d_->healthTimer.stop();
+	++d_->generation;
 
 	for (OutputContext *ctx : d_->outputs) {
 		signal_handler_t *sh = obs_output_get_signal_handler(ctx->output);
@@ -249,18 +258,38 @@ void MultistreamEngine::reconnect(int index)
 	if (!d_->running)
 		return;
 
+	OutputContext *target = nullptr;
+	for (OutputContext *ctx : d_->outputs) {
+		if (ctx->index == index)
+			target = ctx;
+	}
+	if (!target)
+		return;
+
 	emit targetStatusChanged(index, static_cast<int>(StreamStatus::Connecting));
-	QTimer::singleShot(kReconnectDelayMs, this, [this, index]() {
-		if (!d_->running)
+	const int generation = d_->generation;
+	QTimer::singleShot(ReconnectDelayMs(target->attempts++), this, [this, index, generation]() {
+		if (!d_->running || d_->generation != generation)
 			return;
 		for (OutputContext *ctx : d_->outputs) {
 			if (ctx->index != index)
 				continue;
-			if (!obs_output_start(ctx->output))
+			if (!obs_output_start(ctx->output)) {
 				emit targetStatusChanged(index, static_cast<int>(StreamStatus::Error));
+				reconnect(index);
+			}
 			return;
 		}
 	});
+}
+
+void MultistreamEngine::onOutputLive(int index)
+{
+	for (OutputContext *ctx : d_->outputs) {
+		if (ctx->index == index)
+			ctx->attempts = 0;
+	}
+	emit targetStatusChanged(index, static_cast<int>(StreamStatus::Live));
 }
 
 void MultistreamEngine::sampleHealth()

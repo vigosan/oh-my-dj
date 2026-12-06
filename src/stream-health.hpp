@@ -20,4 +20,6 @@ int BitrateKbps(uint64_t prevBytes, uint64_t nowBytes, int elapsedMs);
 // have been sent yet. Pure logic, unit-testable on its own.
 int DroppedPercent(int64_t droppedFrames, int64_t totalFrames);
 
+int ReconnectDelayMs(int attempt);
+
 } // namespace ohmydj

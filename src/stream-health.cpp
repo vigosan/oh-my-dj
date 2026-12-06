@@ -18,4 +18,13 @@ int DroppedPercent(int64_t droppedFrames, int64_t totalFrames)
 	return static_cast<int>((droppedFrames * 100 + totalFrames / 2) / totalFrames);
 }
 
+int ReconnectDelayMs(int attempt)
+{
+	if (attempt >= 4)
+		return 60000;
+	if (attempt < 0)
+		attempt = 0;
+	return 5000 << attempt;
+}
+
 } // namespace ohmydj

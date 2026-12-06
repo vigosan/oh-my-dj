@@ -32,6 +32,7 @@ public:
 	// Invoked from the output's stop callback after an unexpected drop: retries
 	// that one destination after a short delay while we are still meant to be live.
 	void reconnect(int index);
+	void onOutputLive(int index);
 
 signals:
 	void runningChanged(bool running);

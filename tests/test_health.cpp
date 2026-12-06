@@ -47,11 +47,24 @@ static void test_dropped_percent()
 	CHECK(DroppedPercent(5, 0) == 0); // dropped but no total: avoid divide-by-zero
 }
 
+static void test_reconnect_delay()
+{
+	std::printf("reconnect waits longer each time, capped at a minute, never giving up\n");
+	CHECK(ReconnectDelayMs(0) == 5000);
+	CHECK(ReconnectDelayMs(1) == 10000);
+	CHECK(ReconnectDelayMs(2) == 20000);
+	CHECK(ReconnectDelayMs(3) == 40000);
+	CHECK(ReconnectDelayMs(4) == 60000);
+	CHECK(ReconnectDelayMs(1000) == 60000);
+	CHECK(ReconnectDelayMs(-1) == 5000);
+}
+
 int main()
 {
 	test_bitrate_basic();
 	test_bitrate_guards();
 	test_dropped_percent();
+	test_reconnect_delay();
 
 	if (g_failures == 0) {
 		std::printf("\nAll health tests passed.\n");
