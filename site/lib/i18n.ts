@@ -116,6 +116,7 @@ export type Dict = {
     title: string;
     body: string;
     note: string;
+    activate: string;
     downloads: string;
   };
   faqTag: string;
@@ -218,6 +219,7 @@ export const dict: Record<Lang, Dict> = {
       title: "Get Oh My DJ",
       body: "Pick your platform, drop the plugin into your OBS plugins folder, and restart OBS.",
       note: "Links to the latest GitHub Release. Prefer to build it yourself? The source is on GitHub.",
+      activate: "Installed but can't see it? OBS hides new docks: open the Docks menu in OBS's menu bar and tick Oh My DJ — Live.",
       downloads: "downloads",
     },
     faqTag: "FAQ",
@@ -349,6 +351,7 @@ export const dict: Record<Lang, Dict> = {
       title: "Consigue Oh My DJ",
       body: "Elige tu plataforma, copia el plugin en tu carpeta de plugins de OBS y reinicia OBS.",
       note: "Enlaza a la última release de GitHub. ¿Prefieres compilarlo tú? El código está en GitHub.",
+      activate: "¿Lo has instalado y no lo ves? OBS oculta los docks nuevos: abre el menú Docks en la barra de menús de OBS y marca Oh My DJ — Live.",
       downloads: "descargas",
     },
     faqTag: "FAQ",

@@ -68,6 +68,13 @@ describe.each(LANGS)("family layout in %s", (lang) => {
     expect(html).toMatch(/<button[^>]*data-testid="dock-tab-streaming"/);
   });
 
+  it("tells visitors to tick the dock in OBS's Docks menu after installing, since OBS keeps a new plugin's dock hidden until then and the plugin looks broken", () => {
+    const download = html.slice(html.indexOf('id="download"'), html.indexOf('id="faq"'));
+    expect(t.download.activate).toContain("Docks");
+    expect(t.download.activate).toContain("Oh My DJ — Live");
+    expect(download.indexOf('data-testid="download-activate"')).toBeGreaterThan(download.indexOf(RELEASES_URL));
+  });
+
   it("keeps every FAQ answer one tap away, since they double as the page's search snippets", () => {
     expect(html.match(/<details/g)).toHaveLength(t.faq.length);
   });

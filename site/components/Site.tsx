@@ -544,6 +544,7 @@ function Download({ t }: { t: T }) {
           );
         })}
       </div>
+      <p data-testid="download-activate" className="max-w-2xl text-pretty">{t.download.activate}</p>
       <p className="max-w-2xl text-sm text-pretty text-gray-500 dark:text-gray-400">{t.download.note}</p>
     </section>
   );
