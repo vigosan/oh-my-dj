@@ -44,6 +44,7 @@ std::string ConfigFilePath()
 struct OutputContext {
 	MultistreamEngine *engine;
 	int index;
+	int generation;
 	obs_output_t *output = nullptr;
 	obs_service_t *service = nullptr;
 	uint64_t lastBytes = 0; // cumulative bytes at the previous health sample
@@ -79,8 +80,10 @@ static void OnOutputStart(void *data, calldata_t *)
 	auto *ctx = static_cast<OutputContext *>(data);
 	MultistreamEngine *engine = ctx->engine;
 	const int index = ctx->index;
+	const int generation = ctx->generation;
 	QMetaObject::invokeMethod(
-		engine, [engine, index]() { engine->onOutputLive(index); }, Qt::QueuedConnection);
+		engine, [engine, index, generation]() { engine->onOutputLive(index, generation); },
+		Qt::QueuedConnection);
 }
 
 static void OnOutputStop(void *data, calldata_t *cd)
@@ -93,11 +96,12 @@ static void OnOutputStop(void *data, calldata_t *cd)
 	}
 	// Unexpected drop (network blip, server reset): flag it and retry. Our own
 	// stop() disconnects this handler first, so this only fires on real drops.
-	EmitStatus(ctx, StreamStatus::Error);
 	MultistreamEngine *engine = ctx->engine;
 	const int index = ctx->index;
+	const int generation = ctx->generation;
 	QMetaObject::invokeMethod(
-		engine, [engine, index]() { engine->reconnect(index); }, Qt::QueuedConnection);
+		engine, [engine, index, generation]() { engine->onOutputDropped(index, generation); },
+		Qt::QueuedConnection);
 }
 
 MultistreamEngine::MultistreamEngine(QObject *parent) : QObject(parent), d_(std::make_unique<Impl>())
@@ -142,8 +146,6 @@ void MultistreamEngine::start(bool useMainEncoders)
 	if (!any)
 		return;
 
-	d_->running = true;
-
 	if (useMainEncoders) {
 		// Borrow OBS's main streaming encoders: one encode feeds both OBS's
 		// own destination and ours. They exist only while OBS is streaming.
@@ -172,6 +174,8 @@ void MultistreamEngine::start(bool useMainEncoders)
 		obs_encoder_set_audio(d_->aenc, obs_get_audio());
 		d_->ownEncoders = true;
 	}
+
+	d_->running = true;
 
 	for (int i = 0; i < static_cast<int>(d_->targets.size()); ++i) {
 		const StreamTarget &t = d_->targets[i];
@@ -203,7 +207,7 @@ void MultistreamEngine::start(bool useMainEncoders)
 		obs_output_set_video_encoder(output, d_->venc);
 		obs_output_set_audio_encoder(output, d_->aenc, 0);
 
-		auto *ctx = new OutputContext{this, i, output, service};
+		auto *ctx = new OutputContext{this, i, d_->generation, output, service};
 		signal_handler_t *sh = obs_output_get_signal_handler(output);
 		signal_handler_connect(sh, "start", OnOutputStart, ctx);
 		signal_handler_connect(sh, "stop", OnOutputStop, ctx);
@@ -283,8 +287,18 @@ void MultistreamEngine::reconnect(int index)
 	});
 }
 
-void MultistreamEngine::onOutputLive(int index)
+void MultistreamEngine::onOutputDropped(int index, int generation)
 {
+	if (!d_->running || d_->generation != generation)
+		return;
+	emit targetStatusChanged(index, static_cast<int>(StreamStatus::Error));
+	reconnect(index);
+}
+
+void MultistreamEngine::onOutputLive(int index, int generation)
+{
+	if (!d_->running || d_->generation != generation)
+		return;
 	for (OutputContext *ctx : d_->outputs) {
 		if (ctx->index == index)
 			ctx->attempts = 0;
